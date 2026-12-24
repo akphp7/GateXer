@@ -58,14 +58,15 @@ header[data-testid="stHeader"] {background:transparent; height:0}
 h4 {font-size:1.05rem !important; font-weight:600 !important; letter-spacing:-0.005em; color:#14202e; padding:0.2rem 0 0.1rem}
 [data-testid="stCaptionContainer"], [data-testid="stCaptionContainer"] p {color:#5b6b7d !important; opacity:1 !important}
 /* hero */
-.hero {background:linear-gradient(120deg,#0e1a2b 0%,#16304f 60%,#1d3f66 100%); color:#fff; border-radius:14px; padding:26px 32px; margin-bottom:14px; display:flex; flex-wrap:wrap; gap:22px 48px; align-items:flex-end; justify-content:space-between; border-bottom:3px solid #f26a1b}
+.hero {background:linear-gradient(120deg,#0e1a2b 0%,#16304f 60%,#1d3f66 100%); color:#fff; border-radius:14px; padding:26px 32px; margin-bottom:14px; display:grid; grid-template-columns:minmax(0,1fr) auto; gap:20px 40px; align-items:center; border-bottom:3px solid #f26a1b}
 .hero h1 {font-size:2.35rem; font-weight:700; letter-spacing:-0.025em; margin:0; padding:0; line-height:1.05; color:#fff}
 .hero p {margin:8px 0 0 0; color:#b9c7da; font-size:1.02rem; max-width:560px; line-height:1.45}
-.hero > div:first-child {flex:1 1 420px} .hero .facts {display:flex; gap:34px; flex-wrap:nowrap; flex:0 0 auto}
+.hero .facts {display:flex; gap:26px; flex-wrap:nowrap}
 .hero .fact {border-left:1px solid #3a557a; padding-left:16px}
 .hero .fact b {display:block; font-size:1.75rem; font-weight:600; font-variant-numeric:tabular-nums; letter-spacing:-0.01em; color:#fff; line-height:1.1}
 .hero .fact span {font-size:0.82rem; color:#9fb2cc}
-.hero .by {width:100%; font-size:0.82rem; color:#8fa4c0; margin-top:-6px}
+.hero .by {grid-column:1 / -1; font-size:0.82rem; color:#8fa4c0}
+@media (max-width: 1150px) {.hero {grid-template-columns:minmax(0,1fr)}}
 /* cards */
 [data-testid="stMetric"] {background:#fff; border:1px solid #e1e6ee; border-radius:10px; padding:13px 14px 12px}
 [data-testid="stMetricLabel"], [data-testid="stMetricLabel"] * {white-space:normal !important; overflow:visible !important; text-overflow:clip !important}
@@ -96,7 +97,7 @@ h4 {font-size:1.05rem !important; font-weight:600 !important; letter-spacing:-0.
 .live.late {background:#fdf1d6; color:#7a5200} .live.late i {background:#d08700; animation:none}
 @keyframes pulse {70% {box-shadow:0 0 0 8px rgba(22,163,74,0)} 100% {box-shadow:0 0 0 0 rgba(22,163,74,0)}}
 @media (prefers-reduced-motion: reduce) {.live i {animation:none}}
-@media (max-width: 640px) {.hero {padding:22px 20px} .hero .facts {flex-wrap:wrap; gap:14px 24px; flex:1 1 100%} .live {border-radius:12px}}
+@media (max-width: 640px) {.hero {padding:22px 20px} .hero .facts {flex-wrap:wrap; gap:14px 24px} .live {border-radius:12px}}
 .foot {font-size:12.5px; color:#6b7a8c; line-height:1.6}
 </style>""", unsafe_allow_html=True)
 
