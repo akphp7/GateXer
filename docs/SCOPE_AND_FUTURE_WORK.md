@@ -9,13 +9,13 @@ This page states what the study covers and where it can be extended, so readers 
 * All-India stress case: the solar level there tripled over the data and a seasonal-naive rule beat all trained models on solar. GateXer shows no advantage there (-0.1%, interval [-4.0, 3.5]), so India is reported separately and is not part of the 11-grid average.
 
 ## Interpretation notes
-* **Weather inputs are observed values** for the target hours, the usual setting in this literature, applied identically to every model. Operational use would feed weather forecasts instead.
+* **Weather inputs are observed values for the 168-hour history only.** No model sees weather from the hours being predicted. Grid operators do use weather forecasts for those hours, so these results are not directly comparable with operators' own forecasts.
 * **Attribution of gains:** the clean sharing ablation is on ERCOT, CAISO and Germany (control = same model without sharing). On SWPP, MISO and Portugal the control (`ci`) also lacks FAMO and the trend split.
 * **Selection:** lookback and width were chosen on validation data of two grids (Germany and ERCOT) with the same grid for every model, then used unchanged on the other grids.
 * Wind gains are smaller than solar and load gains (mean 2.3% against 8.6% and 6.2%).
 
 ## Future work
-1. Replace observed weather by archived weather forecasts.
+1. Add archived weather forecasts for the 24 predicted hours as an input, then compare with the grid operators' published day-ahead forecasts.
 2. Probabilistic forecasts (prediction intervals) and longer horizons.
 3. Evaluate directly on net load (load minus solar minus wind).
 4. Stronger handling of distribution shift (growing solar capacity) and more shifted datasets.

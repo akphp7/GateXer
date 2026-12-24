@@ -85,3 +85,8 @@ figures/src/res/
 res/
 synth.csv
 smoke.json
+
+# ---- dashboard (models and data slice come from the GitHub release) ----
+.streamlit/secrets.toml
+dashboard/assets/*
+!dashboard/assets/evidence.json

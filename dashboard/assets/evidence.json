@@ -1,0 +1,187 @@
+{
+ "plain": [
+  {
+   "grid": "eia_ERCO",
+   "name": "ERCOT (US)",
+   "gx": 0.1496555658677946,
+   "baseline": "itransformer",
+   "baseline_nmae": 0.16110456340125276,
+   "gain": 0.0710656314864457,
+   "lo": 0.05032773015645149,
+   "hi": 0.09150775221732262,
+   "n_days": 387
+  },
+  {
+   "grid": "eia_CISO",
+   "name": "CAISO (US)",
+   "gx": 0.14512315633905812,
+   "baseline": "itransformer",
+   "baseline_nmae": 0.15415926401124402,
+   "gain": 0.0586154048551168,
+   "lo": 0.03641645770858188,
+   "hi": 0.0800341253388967,
+   "n_days": 387
+  },
+  {
+   "grid": "opsd_DE",
+   "name": "Germany",
+   "gx": 0.1794873934767133,
+   "baseline": "itransformer",
+   "baseline_nmae": 0.18844606419197105,
+   "gain": 0.047539707203072684,
+   "lo": 0.026347841997307914,
+   "hi": 0.06857607879177965,
+   "n_days": 365
+  },
+  {
+   "grid": "opsd_ES",
+   "name": "Spain",
+   "gx": 0.14401374062013514,
+   "baseline": "itransformer",
+   "baseline_nmae": 0.1496462904368612,
+   "gain": 0.03763908747943571,
+   "lo": 0.01782276150199106,
+   "hi": 0.05703830387803247,
+   "n_days": 365
+  },
+  {
+   "grid": "opsd_FR",
+   "name": "France",
+   "gx": 0.1680650321038276,
+   "baseline": "timexer",
+   "baseline_nmae": 0.17234002994204564,
+   "gain": 0.024805599950607216,
+   "lo": 0.004607932769115364,
+   "hi": 0.04518207361584464,
+   "n_days": 365
+  },
+  {
+   "grid": "opsd_DK",
+   "name": "Denmark",
+   "gx": 0.24035934753612156,
+   "baseline": "timexer",
+   "baseline_nmae": 0.24629131709080587,
+   "gain": 0.024085175331200297,
+   "lo": 0.008061448197330172,
+   "hi": 0.04021281943794602,
+   "n_days": 365
+  },
+  {
+   "grid": "opsd_PT",
+   "name": "Portugal",
+   "gx": 0.19525157663195455,
+   "baseline": "itransformer",
+   "baseline_nmae": 0.20320371347437435,
+   "gain": 0.039133816535408095,
+   "lo": 0.01995958531909664,
+   "hi": 0.057424261743957594,
+   "n_days": 365
+  },
+  {
+   "grid": "opsd_AT",
+   "name": "Austria",
+   "gx": 0.25871033874369614,
+   "baseline": "timexer",
+   "baseline_nmae": 0.2653141929248139,
+   "gain": 0.024890693212892633,
+   "lo": 0.010465313988771062,
+   "hi": 0.039277813705649,
+   "n_days": 365
+  },
+  {
+   "grid": "opsd_GR",
+   "name": "Greece",
+   "gx": 0.1786608052544427,
+   "baseline": "itransformer",
+   "baseline_nmae": 0.18908130612920293,
+   "gain": 0.05511121690496312,
+   "lo": 0.032811629178370105,
+   "hi": 0.0769002144806038,
+   "n_days": 365
+  },
+  {
+   "grid": "eia_SWPP",
+   "name": "SPP (US)",
+   "gx": 0.1547521955224993,
+   "baseline": "itransformer",
+   "baseline_nmae": 0.168879740548355,
+   "gain": 0.08365446903212517,
+   "lo": 0.0628199876884982,
+   "hi": 0.10447934471471756,
+   "n_days": 387
+  },
+  {
+   "grid": "eia_MISO",
+   "name": "MISO (US)",
+   "gx": 0.16501768963787353,
+   "baseline": "timexer",
+   "baseline_nmae": 0.17520168670224048,
+   "gain": 0.05812727751688205,
+   "lo": 0.04032132866338931,
+   "hi": 0.07596084194735728,
+   "n_days": 387
+  },
+  {
+   "grid": "grid_india",
+   "name": "India (stress case)",
+   "gx": 0.09699015945950872,
+   "baseline": "itransformer",
+   "baseline_nmae": 0.0968960689727542,
+   "gain": -0.0009710454485101311,
+   "lo": -0.04047161351057716,
+   "hi": 0.034988924757512134,
+   "n_days": 278
+  }
+ ],
+ "corrected": [
+  {
+   "grid": "eia_ERCO",
+   "name": "ERCOT (US)",
+   "gx": 0.1473902274625449,
+   "timexer": 0.1494833166800624,
+   "gain": 0.01400215933124707,
+   "lo": -0.008429950009778283,
+   "hi": 0.03548798905710862
+  },
+  {
+   "grid": "eia_CISO",
+   "name": "CAISO (US)",
+   "gx": 0.14605194601310711,
+   "timexer": 0.14612772812514566,
+   "gain": 0.000518601862978673,
+   "lo": -0.018147369371462132,
+   "hi": 0.01867264370460484
+  },
+  {
+   "grid": "opsd_DE",
+   "name": "Germany",
+   "gx": 0.176572218386123,
+   "timexer": 0.17764432022595136,
+   "gain": 0.0060351033934815685,
+   "lo": -0.01433342050225894,
+   "hi": 0.025951390085504844
+  },
+  {
+   "grid": "opsd_ES",
+   "name": "Spain",
+   "gx": 0.1434591724177582,
+   "timexer": 0.14364513517739333,
+   "gain": 0.001294598382364035,
+   "lo": -0.013802696551729917,
+   "hi": 0.016242505450199365
+  },
+  {
+   "grid": "grid_india",
+   "name": "India (stress case)",
+   "gx": 0.09100080036238918,
+   "timexer": 0.09141698314273004,
+   "gain": 0.004552576184789133,
+   "lo": -0.012400841846545744,
+   "hi": 0.02113091336242337
+  }
+ ],
+ "notes": {
+  "protocol": "Plain protocol: every model forecasts the next 24 h from the last 168 h. Numbers are 3-seed ensembles; intervals are paired day-block bootstrap (1000 resamples).",
+  "corrected": "With the yesterday-correction applied to every trainable model, GateXer ties TimeXer (intervals include 0)."
+ }
+}

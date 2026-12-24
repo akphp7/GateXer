@@ -1,6 +1,14 @@
-# GateXer: Routed Cross-Attention for Multi-Task Forecasting of Load, Solar and Wind
+# GateXer: day-ahead forecasting of load, solar and wind, with a live dashboard
 
-GateXer forecasts the next 24 hours of **electricity load, solar generation and wind generation together**.
+[![tests](https://github.com/akphp7/GateXer/actions/workflows/ci.yml/badge.svg)](https://github.com/akphp7/GateXer/actions/workflows/ci.yml)
+
+An end-to-end forecasting project: a data pipeline over public grid and weather feeds, a multi-task Transformer written in PyTorch, a controlled evaluation on 11 power grids, and a dashboard that runs the trained models on live U.S. grid data and scores its own recent forecasts.
+
+<!-- After deployment, add the link here: **[Open the live dashboard](https://YOUR-APP.streamlit.app)** -->
+
+![Dashboard](figures/dashboard.png)
+
+The model, GateXer, forecasts the next 24 hours of **electricity load, solar generation and wind generation together**.
 It starts as three independent forecasters and learns, through a small router and zero-initialised gates, **where sharing information with the other sources and with the weather actually lowers the error**. Nothing is forced to share.
 
 > **Status:** M.Tech research project at the National Institute of Technology, Rourkela. The manuscript is in preparation.
@@ -8,7 +16,39 @@ It starts as three independent forecasters and learns, through a small router an
 
 ![GateXer overview](figures/Fig1_GateXer_overview.png)
 
-## Why this project
+## How the system fits together
+
+```mermaid
+flowchart LR
+  subgraph Offline
+    A[EIA-930, OPSD<br/>grid data] --> C[data_prep/<br/>clean hourly tables]
+    B[ERA5 / MERRA-2<br/>weather] --> C
+    C --> D[gatexer/<br/>train and evaluate<br/>11 grids, 3 seeds]
+    D --> E[(Release bundle<br/>checkpoints + test slice)]
+  end
+  subgraph Online
+    F[EIA API v2] --> H[live_feed.py<br/>retry, align, fill gaps]
+    G[Open-Meteo API] --> H
+    H --> I[gx_infer.py<br/>3-seed ensembles, CPU]
+    E -->|SHA-256 checked| I
+    I --> J[app.py<br/>Streamlit dashboard]
+    H -->|published actuals| J
+  end
+```
+
+| Concern | How it is handled |
+|---|---|
+| Feed errors | Three tries with back-off for temporary failures; client errors stop at once; the app shows the reason and the replay tabs keep working |
+| Late data | Load, solar and wind can arrive at different times; the forecast starts after the last hour all three share, and the page states how old the data is |
+| Misaligned timestamps | Live demand is compared with the training file at shifts of -3 to +3 hours, and the best match is applied |
+| Gaps | Up to 6 hours interpolated, longer gaps filled from the same hours a week earlier; fewer than 168 complete hours is an error, not a guess |
+| Secrets | The API key comes from the environment or Streamlit secrets and is removed from every error message |
+| Model files | Kept out of git; downloaded from the release and unpacked only if the checksum matches |
+| Tests | Data cleaning, alignment, pagination, retries, key scrubbing, inference and the full app run headless in CI with mocked feeds |
+
+This is a deployed demonstration, not an operational forecasting service. See [`dashboard/README.md`](dashboard/README.md) to run it.
+
+## Research question
 
 Joint load/solar/wind models usually share one encoder between all targets. That helps some targets and can hurt others (negative transfer). Most are also tested on one dataset against older baselines. GateXer asks a narrower question: **can a model learn where to share, and is that better than fixed sharing?** We test it on 11 grids against the official PatchTST, iTransformer and TimeXer implementations under one protocol.
 
@@ -18,7 +58,7 @@ Joint load/solar/wind models usually share one encoder between all targets. That
 * **4.8% lower error on average** than the strongest baseline (2.4% to 8.4% per grid), with 95% bootstrap intervals above zero on every grid.
 * **Largest gains for solar (8.6%) and load (6.2%);** the model learns where sharing with other sources and with weather helps instead of forcing it.
 * **Small and fast:** 633 k parameters, about 100 s per training run on a free Kaggle GPU.
-* Honest, leak-free protocol: chronological split, validation-only selection, same inputs and tuning grid for every baseline, 3 seeds, paired bootstrap.
+* Honest, leak-free protocol: chronological split, validation-only selection, same data, split and tuning grid for every trained model, 3 seeds, paired bootstrap.
 
 ## Results at a glance
 
@@ -79,6 +119,7 @@ The model has 632,794 parameters at width 128 and trains in about 100 seconds on
 ## Repository layout
 
 ```
+dashboard/      Streamlit app, live data feed, CPU inference, asset download
 gatexer/        model, training, baselines, experiment runner (main code)
   tslib_vendor/   official TimeXer / PatchTST / iTransformer code from Time-Series-Library (MIT)
 data_prep/      scripts that turn the raw public datasets into clean hourly CSVs
@@ -86,14 +127,18 @@ analysis/       aggregation and paired-bootstrap scripts, table generator
 results/        per-run results (results_all.csv) and bootstrap outputs used in the paper
 figures/        final figures (PDF/PNG/SVG) and the scripts that draw the results figures
 docs/           method, protocol, results, data, reproduction guide, limitations
-tests/          fast CPU tests (zero-initialised gates, shapes, FAMO, end-to-end smoke run)
+tests/          CPU tests: model properties, smoke training run, live feed (mocked), full app run
+Dockerfile      container image for the dashboard
 ```
 
 ## Quick start
 
 ```bash
 python -m venv .venv && source .venv/bin/activate      # Windows: .venv\Scripts\activate
-pip install -r requirements.txt
+pip install -r requirements.txt -r dashboard/requirements.txt
+
+# 0. the dashboard (downloads about 210 MB of trained models on first start)
+streamlit run dashboard/app.py
 
 # 1. tests (a few seconds to a minute on CPU)
 pip install pytest && pytest -q tests
@@ -118,7 +163,7 @@ Details: [`docs/PROTOCOL.md`](docs/PROTOCOL.md).
 
 ## Scope
 
-The study covers 11 grids and 24-hour point forecasts with observed weather inputs, plus one all-India stress case. What is not covered, and the planned next steps, are listed in [`docs/SCOPE_AND_FUTURE_WORK.md`](docs/SCOPE_AND_FUTURE_WORK.md).
+The study covers 11 grids and 24-hour point forecasts with past observed weather as input, plus one all-India stress case. What is not covered, and the planned next steps, are listed in [`docs/SCOPE_AND_FUTURE_WORK.md`](docs/SCOPE_AND_FUTURE_WORK.md).
 
 ## Citation
 
