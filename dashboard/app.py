@@ -365,9 +365,12 @@ with tab1:
         for r, t in enumerate(TARGETS, 1):
             a = act[:, r - 1].astype(float).copy(); a[n_show:] = np.nan
             fig.add_trace(go.Scatter(x=hours, y=a, name="Actual", legendgroup="a", showlegend=(r == 1), line=dict(color=COL["actual"], width=3)), row=r, col=1)
+            # error band between forecast and actual, only over the hours revealed so far
+            h_ = hours[:n_show]
+            fig.add_trace(go.Scatter(x=np.r_[h_, h_[::-1]], y=np.r_[fc["gx"][:n_show, r - 1], act[:n_show, r - 1][::-1]], fill="toself", mode="lines",
+                                     line=dict(width=0), fillcolor="rgba(242,106,27,0.13)", hoverinfo="skip", showlegend=False), row=r, col=1)
             for tag in ["gx"] + compare:
                 fig.add_trace(go.Scatter(x=hours, y=fc[tag][:, r - 1], name=LABEL[tag], legendgroup=tag, showlegend=(r == 1),
-                                         fill="tonexty" if tag == "gx" else None, fillcolor="rgba(242,106,27,0.13)" if tag == "gx" else None,
                                          line=dict(color=COL[tag], width=2.6 if tag == "gx" else 1.5, dash=DASH[tag])), row=r, col=1)
         fig.update_xaxes(tickmode="array", tickvals=list(range(0, 24, 3)), ticktext=[f"{h:02d}:00" for h in range(0, 24, 3)], showgrid=False)
         fig.update_xaxes(title_text=f"Hour of day, UTC (local time at {NAME[grid]} is UTC{off:+d})", row=3, col=1)
