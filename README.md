@@ -39,6 +39,7 @@ flowchart LR
 | Concern | How it is handled |
 |---|---|
 | Feed errors | Three tries with back-off for temporary failures; client errors stop at once; the app shows the reason and the replay tabs keep working |
+| Track record | A scheduled job saves each forecast to the [`forecast-log`](https://github.com/akphp7/GateXer/tree/forecast-log) branch before the outcome is known, then scores only the hours that were still ahead |
 | Late data | Load, solar and wind can arrive at different times; the forecast starts after the last hour all three share, and the page states how old the data is |
 | Misaligned timestamps | Live demand is compared with the training file at shifts of -3 to +3 hours, and the best match is applied |
 | Gaps | Up to 6 hours interpolated, longer gaps filled from the same hours a week earlier; fewer than 168 complete hours is an error, not a guess |

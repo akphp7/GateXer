@@ -35,6 +35,7 @@ for _n in ("plotly_chart", "dataframe", "button"):
 TITLE = "GateXer: day-ahead forecasting of load, solar and wind"
 AUTHOR_LINE = "Alok Kumar, M.Tech research project, NIT Rourkela"
 REPO_URL = "https://github.com/akphp7/GateXer"
+LOG_URL = os.environ.get("GX_LOG_URL", "https://raw.githubusercontent.com/akphp7/GateXer/forecast-log/scores.csv")   # written by forecast_log.py
 # -------------------------------------------------------------------------------------
 ROOT = os.path.dirname(os.path.abspath(__file__))
 ASSETS = os.environ.get("GX_ASSETS", os.path.join(ROOT, "assets"))
@@ -67,6 +68,8 @@ h4 {font-size:1.05rem !important; font-weight:600 !important; letter-spacing:-0.
 .hero .by {width:100%; font-size:0.82rem; color:#8fa4c0; margin-top:-6px}
 /* cards */
 [data-testid="stMetric"] {background:#fff; border:1px solid #e1e6ee; border-radius:10px; padding:13px 14px 12px}
+[data-testid="stMetricLabel"], [data-testid="stMetricLabel"] * {white-space:normal !important; overflow:visible !important; text-overflow:clip !important}
+[data-testid="stMetricLabel"] {height:auto !important}
 [data-testid="stMetricLabel"] p {font-size:0.82rem; color:#5b6b7d; font-weight:500}
 [data-testid="stMetricValue"], [data-testid="stMetricValue"] * {font-size:clamp(1.05rem, 1.75vw, 1.6rem) !important; overflow:visible !important; text-overflow:clip !important; white-space:nowrap}
 [data-testid="stMetricValue"] { font-weight:600; font-variant-numeric:tabular-nums; letter-spacing:-0.01em}
@@ -542,6 +545,46 @@ def live_results(g, t_end, _frame):
     return now_fc, score
 
 
+@st.cache_data(ttl=1800, show_spinner=False)
+def saved_scores():
+    """The log of forecasts saved in advance, or None when it cannot be read (the tab then leaves the section out)."""
+    try:
+        src = LOG_URL
+        if src.startswith("http"):
+            import io
+            import requests
+            rep = requests.get(src, timeout=6)
+            rep.raise_for_status()
+            src = io.StringIO(rep.text)
+        return pd.read_csv(src, parse_dates=["issued_utc"])
+    except Exception:
+        return None
+
+
+def saved_section(g):
+    s = saved_scores()
+    s = None if s is None else s[(s.grid == g) & (s.hours_ahead > 0)].sort_values("issued_utc")
+    if s is None or not len(s):
+        return
+    done = s[s.hours_scored > 0]
+    st.markdown("#### Forecasts saved in advance")
+    how = (f"A scheduled job saves a forecast when EIA publishes new data, and scores it later. Only hours that had not started yet when it was saved are counted. "
+           f"Saved for {NAME[g]} since {s.issued_utc.iloc[0]:%d %b %Y}: {len(s)}; scored so far: {len(done)}. [See every saved forecast]({REPO_URL}/tree/forecast-log).")
+    if len(done):
+        names = [t for t in ("gx", "itransformer", "timexer", "snaive") if done[t].notna().all()]
+        w = done.hours_scored / done.hours_scored.sum()
+        m = {t: 100 * float((done[t] * w).sum()) for t in names}
+        f = go.Figure(go.Bar(y=[LABEL[t] for t in names], x=[m[t] for t in names], orientation="h", marker_color=[COL["gx"] if t == "gx" else MUTED for t in names],
+                             text=[f"{m[t]:.1f}%" for t in names], textposition="outside", cliponaxis=False))
+        f.update_layout(height=230, margin=dict(l=10, r=60, t=10, b=10), yaxis=dict(autorange="reversed"), xaxis=dict(visible=False),
+                        plot_bgcolor="rgba(0,0,0,0)", paper_bgcolor="rgba(0,0,0,0)")
+        st.plotly_chart(f, use_container_width=True, key="saved_bar")
+        how = f"Average error over {int(done.hours_scored.sum())} hours, % of average output, lower is better. " + how
+        if len(done) < 14:
+            how += " The record is still short, so differences between models can be chance."
+    st.caption(how)
+
+
 with tabL:
     live_grids = [g for g in grids if g in LIVE.RESP]
     key = _eia_key()
@@ -624,7 +667,7 @@ with tabL:
                            + ", ".join(f"{LABEL[t]} {v:.1f}%" for t, v in e_.items()) + ".")
 
             if score:
-                st.markdown("#### How did recent forecasts do?")
+                st.markdown("#### The last seven days, replayed")
                 names = [t for t in ("gx", "itransformer", "timexer", "snaive") if t in score[0][1]]
                 tab_ = pd.DataFrame({LABEL[t]: [100 * sc[t] for _, sc in score] for t in names}, index=pd.Index([f"{disp([d0])[0]:%a %d %b, %H:%M}" for d0, _ in score], name="24 h forecast window starting"))
                 means = {t: float(np.mean([sc[t] for _, sc in score])) for t in names}
@@ -644,6 +687,7 @@ with tabL:
                     st.caption(f"For comparison, the held-out backtest over {t_end:%B} days of the test period gives GateXer {100 * mm['gx']:.1f}%, {LABEL[bb]} {100 * mm[bb]:.1f}%, seasonal naive {100 * mm['snaive']:.1f}%.")
                 with st.expander("Show each window"):
                     st.dataframe(tab_.style.format("{:.1f}%"), use_container_width=True)
+            saved_section(lg)
             with st.expander("Data check (freshness and alignment)"):
                 st.write("Latest hour published per series (UTC): " + ", ".join(f"{k} {v:%d %b %H:%M}" for k, v in stt["last_by"].items()) + ". The forecast starts after the earliest of these.")
                 st.write(f"Rows: {stt['rows']} hourly ({stt['first']} to {stt['last']} UTC). Gaps filled: {stt['missing_filled']} values. Fetched {stt['fetched']} UTC.")

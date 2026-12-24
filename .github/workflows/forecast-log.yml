@@ -1,0 +1,63 @@
+# Saves a forecast for each U.S. grid as soon as EIA publishes new data, and scores earlier ones.
+# Results go to the forecast-log branch, so main (and the deployed dashboard) is not touched.
+name: forecast log
+on:
+  schedule:
+    - cron: "23 * * * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: forecast-log
+jobs:
+  log:
+    if: github.repository == 'akphp7/GateXer'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Open the forecast-log branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if git ls-remote --exit-code --heads origin forecast-log; then
+            git fetch --depth 1 origin forecast-log
+            git worktree add -B forecast-log ../log FETCH_HEAD
+          else
+            git worktree add --detach ../log
+            cd ../log && git checkout --orphan forecast-log && git rm -rfq .
+          fi
+      - name: Look for new data
+        id: check
+        env:
+          EIA_API_KEY: ${{ secrets.EIA_API_KEY }}
+        run: |
+          pip install -q pandas requests
+          python dashboard/forecast_log.py check --log ../log
+      - uses: actions/cache@v4
+        if: steps.check.outputs.new == 'true'
+        with:
+          path: |
+            dashboard/assets/models
+            dashboard/assets/meta
+            dashboard/assets/data
+            dashboard/assets/daily
+          key: assets-${{ hashFiles('dashboard/fetch_assets.py') }}
+      - name: Forecast, save and score
+        if: steps.check.outputs.new == 'true'
+        env:
+          EIA_API_KEY: ${{ secrets.EIA_API_KEY }}
+        run: |
+          pip install -q torch --index-url https://download.pytorch.org/whl/cpu
+          pip install -q numpy pandas requests
+          python dashboard/forecast_log.py run --log ../log
+      - name: Commit
+        if: ${{ !cancelled() && steps.check.outputs.new == 'true' }}
+        working-directory: ../log
+        run: |
+          git add -A
+          git diff --cached --quiet || git commit -qm "Forecast log $(date -u +%Y-%m-%dT%H:%MZ)"
+          git push origin forecast-log

@@ -78,6 +78,7 @@ def test_day_index_needs_full_history():
 def test_app_runs_without_a_key(assets, monkeypatch):
     from streamlit.testing.v1 import AppTest
     monkeypatch.setenv("GX_ASSETS", str(assets))
+    monkeypatch.setenv("GX_LOG_URL", "no-log-here.csv")
     monkeypatch.delenv("EIA_API_KEY", raising=False)
     at = AppTest.from_file(APP, default_timeout=180).run()
     assert not at.exception and not at.error
@@ -91,6 +92,7 @@ def test_app_survives_a_broken_feed(assets, monkeypatch):
     import live_feed as LF
     from streamlit.testing.v1 import AppTest
     monkeypatch.setenv("GX_ASSETS", str(assets))
+    monkeypatch.setenv("GX_LOG_URL", "no-log-here.csv")
     monkeypatch.setenv("EIA_API_KEY", "NOT-A-REAL-KEY")
 
     def down(*a, **k):

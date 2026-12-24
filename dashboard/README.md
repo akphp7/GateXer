@@ -28,6 +28,12 @@ Get a free key at <https://www.eia.gov/opendata/register.php> and set it as `EIA
 
 Without a key the other three tabs work as normal.
 
+## Forecast log
+
+The replayed scores on the Live tab are computed after the fact. For a real track record, a scheduled job (`.github/workflows/forecast-log.yml`) checks EIA every hour and saves one forecast per grid when a new day of data is out. It commits to the [`forecast-log`](https://github.com/akphp7/GateXer/tree/forecast-log) branch, where the commit time shows when each forecast was saved.
+
+EIA publishes solar and wind up to about a day late, so part of a 24-hour window can be over by the time a forecast is possible. Only hours that had not started when the forecast was saved are scored. Scores use the latest published values, which EIA may revise.
+
 ## Docker
 
 ```bash
@@ -41,6 +47,7 @@ docker run -p 8501:8501 -e EIA_API_KEY=your-key gatexer
 app.py            the Streamlit page
 live_feed.py      EIA and Open-Meteo clients, timestamp alignment, cleaning
 gx_infer.py       loads checkpoints and forecasts; same scaling and calendar features as training
+forecast_log.py   saves forecasts in advance and scores them later (run by a scheduled GitHub Actions job)
 fetch_assets.py   downloads and verifies the model bundle
 build_bundle.py   creates that bundle from training outputs
 ```
