@@ -54,6 +54,8 @@ def test_forecast_starts_after_the_slowest_series():
     grid.iloc[-5:, 2] = np.nan              # wind is published 5 h later than load
     f, st = LF.build_frame(grid, wx, T, X)
     assert f.index[-1] == grid.index[-6] and st["last_by"]["load"] == grid.index[-1]
+    # load published after the forecast start is kept apart from the model input
+    assert list(st["later"]["load"].index) == list(grid.index[-5:]) and st["later"]["wind"].empty
 
 
 def test_too_little_history_is_a_readable_error():

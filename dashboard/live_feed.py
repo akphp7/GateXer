@@ -140,6 +140,7 @@ def build_frame(eia, wx, targets, exog, shift_h=0):
     d = d.reindex(pd.date_range(d.index.min(), d.index.max(), freq="h"))[list(targets)]
     last_by = {c: d[c].last_valid_index() for c in targets}
     t_end = min(last_by.values())
+    later = {c: d.loc[d.index > t_end, c].dropna().clip(lower=0) for c in targets}   # published after the forecast start; never shown to the models
     d = d.loc[:t_end].join(wx[list(exog)], how="left")
     for c in ("solar", "wind"):
         if c in d:
@@ -157,5 +158,5 @@ def build_frame(eia, wx, targets, exog, shift_h=0):
         d = d.iloc[bad[-1] + 1:]
     if len(d) < 168:
         raise FeedError(f"Only {len(d)} complete hours are available (168 are needed). EIA data may have long gaps right now.")
-    stats = dict(rows=len(d), first=d.index[0], last=d.index[-1], missing_filled=missing0 - int(d.isna().sum().sum()), shift=int(shift_h), last_by=last_by)
+    stats = dict(rows=len(d), first=d.index[0], last=d.index[-1], missing_filled=missing0 - int(d.isna().sum().sum()), shift=int(shift_h), last_by=last_by, later=later)
     return d[list(targets) + list(exog)].astype("float32"), stats

@@ -55,7 +55,7 @@ html, body, [class*="css"], .stApp, button, input, textarea, select {font-family
 header[data-testid="stHeader"] {background:transparent; height:0}
 .block-container {padding-top:1.1rem; padding-bottom:2rem; max-width:1280px}
 h4 {font-size:1.05rem !important; font-weight:600 !important; letter-spacing:-0.005em; color:#14202e; padding:0.2rem 0 0.1rem}
-[data-testid="stCaptionContainer"] {color:#5b6b7d}
+[data-testid="stCaptionContainer"], [data-testid="stCaptionContainer"] p {color:#5b6b7d !important; opacity:1 !important}
 /* hero */
 .hero {background:linear-gradient(120deg,#0e1a2b 0%,#16304f 60%,#1d3f66 100%); color:#fff; border-radius:14px; padding:26px 32px; margin-bottom:14px; display:flex; flex-wrap:wrap; gap:22px 48px; align-items:flex-end; justify-content:space-between; border-bottom:3px solid #f26a1b}
 .hero h1 {font-size:2.35rem; font-weight:700; letter-spacing:-0.025em; margin:0; padding:0; line-height:1.05; color:#fff}
@@ -66,13 +66,15 @@ h4 {font-size:1.05rem !important; font-weight:600 !important; letter-spacing:-0.
 .hero .fact span {font-size:0.82rem; color:#9fb2cc}
 .hero .by {width:100%; font-size:0.82rem; color:#8fa4c0; margin-top:-6px}
 /* cards */
-[data-testid="stMetric"] {background:#fff; border:1px solid #e1e6ee; border-radius:10px; padding:13px 16px 12px}
+[data-testid="stMetric"] {background:#fff; border:1px solid #e1e6ee; border-radius:10px; padding:13px 14px 12px}
 [data-testid="stMetricLabel"] p {font-size:0.82rem; color:#5b6b7d; font-weight:500}
-[data-testid="stMetricValue"] {font-size:1.65rem; font-weight:600; font-variant-numeric:tabular-nums; letter-spacing:-0.01em}
-[data-testid="stMetricDelta"] {font-size:0.78rem} [data-testid="stMetricDelta"] div {white-space:normal; overflow:visible; text-overflow:clip}
+[data-testid="stMetricValue"], [data-testid="stMetricValue"] * {font-size:clamp(1.05rem, 1.75vw, 1.6rem) !important; overflow:visible !important; text-overflow:clip !important; white-space:nowrap}
+[data-testid="stMetricValue"] { font-weight:600; font-variant-numeric:tabular-nums; letter-spacing:-0.01em}
+[data-testid="stMetricDelta"], [data-testid="stMetricDelta"] * {font-size:0.76rem !important; white-space:normal !important; overflow:visible !important; text-overflow:clip !important; line-height:1.3}
+[data-testid="stMetricDelta"] {height:auto !important; max-width:100%}
 [data-baseweb="tag"], [data-testid="stMultiSelect"] [data-tag] {background-color:#e6ebf3 !important; color:#14202e !important}
 [data-baseweb="tag"] span, [data-tag] span, [data-tag] button {color:#14202e !important}
-[data-testid="stPlotlyChart"] {background:#fff; border:1px solid #e1e6ee; border-radius:10px; padding:8px 8px 2px}
+[data-testid="stPlotlyChart"] {background:#fff; border:1px solid #e1e6ee; border-radius:10px; overflow:hidden !important}
 [data-testid="stDataFrame"] {border:1px solid #e1e6ee; border-radius:10px; overflow:hidden}
 [data-testid="stExpander"] {background:#fff; border:1px solid #e1e6ee; border-radius:10px}
 [data-testid="stExpander"] summary {font-weight:500}
@@ -87,9 +89,11 @@ h4 {font-size:1.05rem !important; font-weight:600 !important; letter-spacing:-0.
 /* status pills */
 .badge {display:inline-block;padding:5px 13px;border-radius:999px;background:#fdf1d6;color:#7a5200;font-size:13px;font-weight:500}
 .live {display:inline-flex; align-items:center; gap:8px; padding:5px 14px; border-radius:999px; background:#e3f6ec; color:#0b5a2b; font-size:13px; font-weight:500}
-.live i {width:8px; height:8px; border-radius:50%; background:#16a34a; box-shadow:0 0 0 0 rgba(22,163,74,.55); animation:pulse 2s infinite}
+.live i {flex:0 0 8px; width:8px; height:8px; border-radius:50%; background:#16a34a; box-shadow:0 0 0 0 rgba(22,163,74,.55); animation:pulse 2s infinite}
+.live.late {background:#fdf1d6; color:#7a5200} .live.late i {background:#d08700; animation:none}
 @keyframes pulse {70% {box-shadow:0 0 0 8px rgba(22,163,74,0)} 100% {box-shadow:0 0 0 0 rgba(22,163,74,0)}}
 @media (prefers-reduced-motion: reduce) {.live i {animation:none}}
+@media (max-width: 640px) {.hero {padding:22px 20px} .hero .facts {flex-wrap:wrap; gap:14px 24px; flex:1 1 100%} .live {border-radius:12px}}
 .foot {font-size:12.5px; color:#6b7a8c; line-height:1.6}
 </style>""", unsafe_allow_html=True)
 
@@ -106,10 +110,12 @@ def _sty(fig):
 
 
 def _dg_chart(self, fig, *a, **kw):
+    kw.setdefault("config", {"displayModeBar": False})
     return _orig_dg_plotly(self, _sty(fig), *a, **kw)
 
 
 def _st_chart(fig, *a, **kw):
+    kw.setdefault("config", {"displayModeBar": False})
     return _orig_st_plotly(_sty(fig), *a, **kw)
 
 
@@ -568,20 +574,29 @@ with tabL:
                 return idx if tzsel == "UTC" else idx.tz_localize("UTC").tz_convert(tzname).tz_localize(None)
 
             lag_h = (pd.Timestamp.now("UTC").tz_localize(None) - t_end) / pd.Timedelta(hours=1)
-            st.markdown(f'<span class="live"><i></i>Latest published hour: {disp([t_end])[0]:%a %d %b %H:%M} '
-                        f'({"UTC" if tzsel == "UTC" else "local time"}), about {lag_h:.0f} h ago. EIA publishes with a delay; the forecast covers the 24 hours after that hour.</span>', unsafe_allow_html=True)
             fx_idx = pd.date_range(t_end + pd.Timedelta(hours=1), periods=24, freq="h")
+            late = lag_h > 24   # the whole 24 h window is already in the past
+            slow = [k for k, v in stt["last_by"].items() if v == t_end]
+            w0, w1 = disp(fx_idx)[[0, -1]]
+            st.markdown(f'<span class="live{" late" if late else ""}"><i></i>Forecast window: {w0:%a %d %b %H:%M} to {w1:%a %d %b %H:%M} '
+                        f'({"UTC" if tzsel == "UTC" else "local time"}). Latest complete data is about {lag_h:.0f} h old'
+                        + (', so this window has already passed.' if late else '.') + '</span>', unsafe_allow_html=True)
+            if lag_h > 6:
+                st.caption(f"The model needs load, solar and wind together. EIA publishes {' and '.join(slow)} last, so the forecast starts where {'they end' if len(slow) > 1 else 'it ends'}.")
             lopts = [t for t in ("itransformer", "timexer", "snaive") if t in now_fc]
             lcmp = st.multiselect("Compare with", lopts, default=[t for t in ("itransformer", "snaive") if t in lopts], format_func=lambda t: LABEL[t], key="live_cmp")
             cur = frame.iloc[-1]
             pk = int(np.argmax(now_fc["gx"][:, 0]))
             tl = st.columns(5)
-            tl[0].metric("Load, latest hour", f"{cur['load']:,.0f} MW", "published", delta_color="off", delta_arrow="off")
-            tl[1].metric("Solar, latest hour", f"{cur['solar']:,.0f} MW", "published", delta_color="off", delta_arrow="off")
-            tl[2].metric("Wind, latest hour", f"{cur['wind']:,.0f} MW", "published", delta_color="off", delta_arrow="off")
-            tl[3].metric("Temperature, latest hour", f"{clean0(cur['temp']):.1f} °C", "analysis", delta_color="off", delta_arrow="off")
+            at_ = f"{disp([t_end])[0]:%a %H:%M}"
+            tl[0].metric(f"Load, {at_}", f"{cur['load']:,.0f} MW", "published", delta_color="off", delta_arrow="off")
+            tl[1].metric(f"Solar, {at_}", f"{cur['solar']:,.0f} MW", "published", delta_color="off", delta_arrow="off")
+            tl[2].metric(f"Wind, {at_}", f"{cur['wind']:,.0f} MW", "published", delta_color="off", delta_arrow="off")
+            tl[3].metric(f"Temperature, {at_}", f"{clean0(cur['temp']):.1f} °C", "analysis", delta_color="off", delta_arrow="off")
             tl[4].metric("Forecast peak load", f"{now_fc['gx'][pk, 0]:,.0f} MW", f"at {disp([fx_idx[pk]])[0]:%a %H:%M}", delta_color="off", delta_arrow="off")
 
+            later = stt.get("later", {}).get("load", pd.Series(dtype=float)).reindex(fx_idx)
+            n_later = int(later.notna().sum())
             hn = 48
             hx, fx = disp(frame.index[-hn:]), disp(fx_idx)
             fig = make_subplots(rows=3, cols=1, shared_xaxes=True, vertical_spacing=0.07, subplot_titles=[f"{TNAME[t]} (MW)" for t in TARGETS])
@@ -590,6 +605,8 @@ with tabL:
                 for tag in ["gx"] + lcmp:
                     fig.add_trace(go.Scatter(x=fx, y=now_fc[tag][:, r - 1], name=LABEL[tag], legendgroup=tag, showlegend=(r == 1),
                                              line=dict(color=COL[tag], width=2.5 if tag == "gx" else 1.6, dash=DASH[tag])), row=r, col=1)
+                if t == "load" and n_later:
+                    fig.add_trace(go.Scatter(x=fx, y=later.values, name="Load published since", mode="markers", marker=dict(color=COL["actual"], size=6)), row=r, col=1)
                 fig.add_shape(type="line", x0=hx[-1], x1=hx[-1], xref="x" if r == 1 else f"x{r}", yref="y domain" if r == 1 else f"y{r} domain", y0=0, y1=1,
                               line=dict(color="#888", width=1.5, dash="dash"))
             fig.update_xaxes(showgrid=False)
@@ -600,6 +617,11 @@ with tabL:
             st.plotly_chart(fig, use_container_width=True, key="live_chart")
             st.caption("Left of the dashed line: the last 48 hours as published by EIA. Right: the forecast for the 24 hours that follow, made from the previous 168 hours. "
                        "EIA data is preliminary and can be revised.")
+            if n_later >= 6:
+                ok_ = later.notna().values
+                e_ = {t: 100 * np.abs(now_fc[t][ok_, 0] - later.values[ok_]).mean() / later.values[ok_].mean() for t in ["gx"] + lcmp}
+                st.caption(f"Dots: load that EIA has already published for {n_later} of these 24 hours. The models did not see it. Load error over those hours: "
+                           + ", ".join(f"{LABEL[t]} {v:.1f}%" for t, v in e_.items()) + ".")
 
             if score:
                 st.markdown("#### How did recent forecasts do?")

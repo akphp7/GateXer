@@ -4,7 +4,7 @@
 
 An end-to-end forecasting project: a data pipeline over public grid and weather feeds, a multi-task Transformer written in PyTorch, a controlled evaluation on 11 power grids, and a dashboard that runs the trained models on live U.S. grid data and scores its own recent forecasts.
 
-<!-- After deployment, add the link here: **[Open the live dashboard](https://YOUR-APP.streamlit.app)** -->
+**[Open the live dashboard](https://gatexer.streamlit.app/)** (it sleeps when unused; the first load can take a minute or more)
 
 ![Dashboard](figures/dashboard.png)
 

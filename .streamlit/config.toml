@@ -1,10 +1,10 @@
 [theme]
+font = "'IBM Plex Sans':https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap, sans-serif"
 base = "light"
 primaryColor = "#f26a1b"
 backgroundColor = "#f3f5f8"
 secondaryBackgroundColor = "#ffffff"
 textColor = "#14202e"
-font = "sans serif"
 
 [server]
 headless = true
